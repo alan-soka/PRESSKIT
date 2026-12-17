@@ -59,6 +59,9 @@ section{padding:96px clamp(20px,9vw,140px) 0}
 .m3{grid-row:span 2}
 .m5,.m6{grid-column:span 2}
 @media(max-width:600px){.mosaic{grid-template-columns:repeat(2,1fr)}.m3{grid-row:auto}.m5,.m6{grid-column:auto}}
+.vframe{position:relative;width:100%;aspect-ratio:16/9;background:#0a0a0a;border-radius:8px;overflow:hidden}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vcard p{margin:10px 0 0;font-size:.9rem;color:var(--muted)}
 .arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#04201c;font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .arrow.l{left:10px}.arrow.r{right:10px}
 .lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:20px}
@@ -87,6 +90,7 @@ footer{margin-top:96px;padding:28px;text-align:center;color:#6b6a68;font-size:.8
         <li><a href="#soundcloud">SoundCloud</a></li>
       </ul>
     </div>
+    <a href="#videos">Vídeos</a>
     <a href="#rider">Rider</a>
     <a href="#contacto">Booking</a>
   </nav>
@@ -96,6 +100,7 @@ footer{margin-top:96px;padding:28px;text-align:center;color:#6b6a68;font-size:.8
   <a href="#bio" data-s="bio">Biografía</a>
   <a href="#sonido" data-s="sonido">Sonido</a>
   <a href="#galeria" data-s="galeria">Galería</a>
+  <a href="#videos" data-s="videos">Vídeos</a>
   <a href="#musica" data-s="musica">Música</a>
   <a href="#rider" data-s="rider">Rider</a>
   <a href="#material" data-s="material">Material</a>
@@ -130,14 +135,12 @@ footer{margin-top:96px;padding:28px;text-align:center;color:#6b6a68;font-size:.8
 
 <section id="galeria">
   <p class="lab">Galería</p>
-  <div class="mosaic" id="mosaic">
-    <button type="button" class="m m1" data-i="1" aria-label="Ampliar foto 1"><img src="fotos/foto1.jpg" alt="Alan Soka, foto 1" loading="lazy" onerror="this.remove()"><span>Foto 1</span></button>
-    <button type="button" class="m m2" data-i="2" aria-label="Ampliar foto 2"><img src="fotos/foto2.jpg" alt="Alan Soka, foto 2" loading="lazy" onerror="this.remove()"><span>Foto 2</span></button>
-    <button type="button" class="m m3" data-i="3" aria-label="Ampliar foto 3"><img src="fotos/foto3.jpg" alt="Alan Soka, foto 3" loading="lazy" onerror="this.remove()"><span>Foto 3</span></button>
-    <button type="button" class="m m4" data-i="4" aria-label="Ampliar foto 4"><img src="fotos/foto4.jpg" alt="Alan Soka, foto 4" loading="lazy" onerror="this.remove()"><span>Foto 4</span></button>
-    <button type="button" class="m m5" data-i="5" aria-label="Ampliar foto 5"><img src="fotos/foto5.jpg" alt="Alan Soka, foto 5" loading="lazy" onerror="this.remove()"><span>Foto 5</span></button>
-    <button type="button" class="m m6" data-i="6" aria-label="Ampliar foto 6"><img src="fotos/foto6.jpg" alt="Alan Soka, foto 6" loading="lazy" onerror="this.remove()"><span>Foto 6</span></button>
-  </div>
+  <div class="mosaic" id="mosaic"></div>
+</section>
+
+<section id="videos">
+  <p class="lab">Vídeos</p>
+  <div class="grid" id="videos-list" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
 </section>
 
 <section id="musica">
@@ -206,26 +209,84 @@ document.getElementById('y').textContent=new Date().getFullYear();
 var dd=document.getElementById('dd');
 dd.querySelector('button').onclick=function(e){e.stopPropagation();dd.classList.toggle('open')};
 document.addEventListener('click',function(){dd.classList.remove('open')});
+
 (function(){
-var links=document.querySelectorAll('#side a');
-if(!('IntersectionObserver' in window))return;
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.dataset.s===e.target.id)})}})},{rootMargin:'-40% 0px -55% 0px'});
-document.querySelectorAll('section[id]').forEach(function(s){io.observe(s)});
+  var links=document.querySelectorAll('#side a');
+  if(!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(a){a.classList.toggle('on',a.dataset.s===e.target.id)});
+      }
+    });
+  },{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('section[id]').forEach(function(s){io.observe(s)});
 })();
+
 (function(){
-var lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbm=document.getElementById('lbm');
-var cur=1,N=6;
-function show(i){cur=((i-1+N)%N)+1;lbm.hidden=true;lbi.hidden=false;lbi.alt='Alan Soka, foto '+cur;lbi.src='fotos/foto'+cur+'.jpg';}
-lbi.onerror=function(){lbi.hidden=true;lbm.hidden=false;lbm.textContent='Foto '+cur+': sube fotos/foto'+cur+'.jpg a tu repositorio.';};
-function open(i){show(i);lb.classList.add('open');document.body.style.overflow='hidden';}
-function close(){lb.classList.remove('open');document.body.style.overflow='';}
-document.getElementById('mosaic').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b)open(+b.dataset.i);});
-document.getElementById('lbx').onclick=close;
-document.getElementById('lbp').onclick=function(){show(cur-1)};
-document.getElementById('lbn').onclick=function(){show(cur+1)};
-lb.addEventListener('click',function(e){if(e.target===lb)close();});
-document.addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;
-  if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(cur-1);else if(e.key==='ArrowRight')show(cur+1);});
+  var mosaic=document.getElementById('mosaic');
+  var videosList=document.getElementById('videos-list');
+  var lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbm=document.getElementById('lbm');
+  var fotos=[], cur=0;
+
+  function show(i){
+    if(!fotos.length)return;
+    cur=(i+fotos.length)%fotos.length;
+    var f=fotos[cur];
+    lbm.hidden=true;lbi.hidden=false;
+    lbi.alt=f.alt||('Alan Soka, foto '+(cur+1));
+    lbi.src=f.src;
+  }
+  lbi.onerror=function(){
+    lbi.hidden=true;lbm.hidden=false;
+    lbm.textContent='No se pudo cargar: '+(fotos[cur]?fotos[cur].src:'');
+  };
+  function open(i){show(i);lb.classList.add('open');document.body.style.overflow='hidden';}
+  function close(){lb.classList.remove('open');document.body.style.overflow='';}
+
+  mosaic.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-i]');
+    if(b)open(+b.dataset.i);
+  });
+  document.getElementById('lbx').onclick=close;
+  document.getElementById('lbp').onclick=function(){show(cur-1)};
+  document.getElementById('lbn').onclick=function(){show(cur+1)};
+  lb.addEventListener('click',function(e){if(e.target===lb)close();});
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')show(cur-1);
+    else if(e.key==='ArrowRight')show(cur+1);
+  });
+
+  fetch('media.json')
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(data){
+      fotos=Array.isArray(data.fotos)?data.fotos:[];
+      mosaic.innerHTML=fotos.map(function(f,idx){
+        var cls=idx<6?' m'+(idx+1):'';
+        var alt=f.alt||('Alan Soka, foto '+(idx+1));
+        return '<button type="button" class="m'+cls+'" data-i="'+idx+'" aria-label="Ampliar '+alt+'">'+
+          '<img src="'+f.src+'" alt="'+alt+'" loading="lazy" onerror="this.remove()">'+
+          '<span>Foto '+(idx+1)+'</span></button>';
+      }).join('');
+
+      var videos=Array.isArray(data.videos)?data.videos:[];
+      if(!videos.length){
+        document.getElementById('videos').style.display='none';
+        return;
+      }
+      videosList.innerHTML=videos.map(function(v){
+        return '<div class="card vcard">'+
+          '<h3>'+(v.titulo||'Vídeo')+'</h3>'+
+          '<div class="vframe"><iframe src="'+v.embedUrl+'" title="'+(v.titulo||'Vídeo de Alan Soka')+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'+
+          (v.descripcion?'<p>'+v.descripcion+'</p>':'')+
+          '</div>';
+      }).join('');
+    })
+    .catch(function(){
+      mosaic.innerHTML='<p style="color:var(--muted)">No se pudo cargar media.json. Abre la página desde GitHub Pages o un servidor local.</p>';
+    });
 })();
 </script>
 </body>
