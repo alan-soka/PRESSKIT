@@ -1,0 +1,10 @@
+{
+  "fotos": [
+    { "src": "fotos/foto1.jpg", "alt": "Alan Soka en cabina, foto 1" },
+    { "src": "fotos/foto2.jpg", "alt": "Alan Soka en cabina, foto 2" },
+    { "src": "fotos/foto3.jpg", "alt": "Alan Soka en cabina, foto 3" }
+  ],
+  "videos": [
+    { "titulo": "Set en Bilbao", "embedUrl": "https://www.youtube.com/embed/TU_ID_DE_VIDEO" }
+  ]
+}
